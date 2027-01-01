@@ -85,6 +85,14 @@ select.in.empty{color:var(--muted)}
 .picked{background:var(--bg);border-radius:var(--r-in);padding:12px 14px;overflow-wrap:anywhere}
 .picked b{display:block}
 
+.scan{display:grid;gap:12px}
+.scan .hint{margin-top:-6px}
+.scan img{width:100%;max-height:300px;object-fit:contain;background:var(--bg);border-radius:var(--r-in)}
+.scan-note{background:var(--bg);border-radius:var(--r-in);padding:12px 14px}
+.scan-note.bad{background:var(--red-soft);color:var(--red-dark)}
+.bar{height:8px;margin-top:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+
 .combo{position:relative}
 .list{list-style:none;position:absolute;z-index:4;left:0;right:0;top:calc(100% + 4px);max-height:280px;overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--field);border-radius:var(--r-in);box-shadow:0 10px 28px #1d1d2226;padding:4px}
 .list li{min-height:48px;padding:10px 12px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere;line-height:1.5}

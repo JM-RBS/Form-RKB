@@ -10,8 +10,8 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
   for (const [w, h] of sizes) {
     const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: w < 800, permissions: ['clipboard-read', 'clipboard-write'] });
     const p = await ctx.newPage(), errs = [], ext = [];
-    p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(String(e)));
-    p.on('request', q => !q.url().startsWith(url) && !q.url().startsWith('data:') && ext.push(q.url()));
+    p.on('console', m => m.type() === 'error' && !/^(Warning: Parameter not found|Estimating resolution)/.test(m.text()) /* คำเตือนของ Tesseract เอง */ && errs.push(m.text())); p.on('pageerror', e => errs.push(String(e)));
+    p.on('request', q => !q.url().replace(/^blob:/, '').startsWith(url) && !q.url().startsWith('data:') && ext.push(q.url()));
     await p.goto(url); await p.evaluate(() => document.fonts.ready);
     const shot = async (n, full = true) => {
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `overflow ${n} @${w}`);
@@ -32,7 +32,13 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
     assert(!(await p.textContent('#form')).includes('รายการสินเชื่อ'));
     await next();
     // ขั้น 2
-    await next(); assert.equal(await p.locator('.err:not(:empty)').count(), 7); await shot('2-errors');
+    await next(); assert.equal(await p.locator('.err:not(:empty)').count(), 14); await shot('2-errors');
+    // อ่านบัตรจำลอง: รูปเสีย ยกเลิกกลางทาง แล้วอ่านจริง
+    await p.setInputFiles('#scan-file', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('ไม่ใช่รูป') }); await p.waitForSelector('.scan-note.bad');
+    await p.setInputFiles('#scan-file', path.join(__dirname, 'card-sample.jpg')); await p.click('#scan-btn'); assert.equal(await p.locator('#scan img').count(), 0); assert.equal(await p.inputValue('#idcard'), '');
+    await p.setInputFiles('#scan-file', path.join(__dirname, 'card-sample.jpg')); await shot('2-reading', false); await p.waitForSelector('.scan-note', { timeout: 60000 });
+    assert.deepEqual(await p.evaluate(() => ['prefix', 'idcard', 'dob-d', 'dob-y', 'home-detail', 'home-sub', 'home-dist', 'home-prov', 'home-zip'].map(k => data[k])), ['นาง', '5340700011127', '17', '2520', '256 หมู่ที่ 12', 'ขามใหญ่', 'เมืองอุบลราชธานี', 'อุบลราชธานี', '34000']);
+    assert.equal(await p.inputValue('#fullname'), 'กัลยาณี ศรีสุวรรณ์'); assert.equal(await p.inputValue('#dob-m'), '9'); await shot('2-scanned');
     await pick('นางสาว'); await p.fill('#fullname', 'ทดสอบ ระบบ');
     await p.fill('#idcard', '12345'); await p.press('#idcard', 'Tab'); assert(await err('idcard'));
     await p.fill('#idcard', '1-2345-67890-๑๒-3'); assert.equal(await p.inputValue('#idcard'), '1234567890123');
@@ -45,16 +51,14 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
     await p.fill('#email', 'test@h'); assert.equal(await p.locator('#email-list [role=option]').count(), 1);
     await p.fill('#email', 'test@'); await p.locator('#email').scrollIntoViewIfNeeded(); await shot('2-email', false);
     await p.press('#email', 'ArrowDown'); await p.press('#email', 'Enter'); assert.equal(await p.inputValue('#email'), 'test@gmail.com');
-    await pick('โสด'); await shot('2-filled'); await next();
-    // ขั้น 3
+    await pick('โสด');
     await p.fill('#home-detail', '99/9 หมู่ 1\nถนนทดสอบ');
     await p.fill('#home-search', 'ในเมือง สุรินทร์'); const a = await p.textContent('#home-search-list li >> nth=0'); assert(a.includes('สุรินทร์') && a.includes('32000'), a);
     await p.locator('#home-search').scrollIntoViewIfNeeded(); await shot('3-search', false);
     await p.click('#home-search-list li >> nth=0'); assert.equal(await p.inputValue('#home-zip'), '32000');
     await pick('บ้านตัวเอง'); await p.fill('#stay-y', '0'); await next(); assert(await err('stay')); await p.selectOption('#stay-m', '6');
-    await p.goBack(); assert.equal(await p.inputValue('#fullname'), 'ทดสอบ ระบบ'); await next(); assert.equal(await p.inputValue('#stay-y'), '0');
-    await shot('3-filled'); await next();
-    // ขั้น 4
+    await shot('2-filled'); await next(); await p.waitForSelector('#occupation'); await p.goBack(); assert.equal(await p.inputValue('#fullname'), 'ทดสอบ ระบบ'); assert.equal(await p.inputValue('#stay-y'), '0'); assert.equal(await p.locator('#scan img').count(), 0); await next();
+    // ขั้น 3
     await p.selectOption('#occupation', 'VIP'); await p.selectOption('#position', 'ระดับหัวหน้างาน'); await p.fill('#company', 'บริษัท <b>ทดสอบ</b> จำกัด');
     await p.fill('#work-detail', '1/1'); await p.fill('#work-search', 'ไม่มีจริงแน่'); assert((await p.textContent('#work-search-list')).includes('ไม่พบ'));
     await p.fill('#work-search', '10330 ลุมพินี'); await p.click('#work-search-list li >> nth=0');

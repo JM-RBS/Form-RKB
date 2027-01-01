@@ -14,7 +14,7 @@ const sections = [
     fields: [
       { n: 1, id: 'model', type: 'model', label: 'รุ่น' },
       { n: 2, id: 'capacity', type: 'capacity', label: 'ความจุ' }] },
-  { short: 'ส่วนตัว', icon: '👤', title: 'ข้อมูลส่วนตัว', lead: 'กรอกให้ตรงตามบัตรประชาชน',
+  { short: 'ส่วนตัว', icon: '👤', title: 'ข้อมูลส่วนตัวและที่พักอาศัย', lead: 'ถ่ายรูปบัตรเพื่อเติมข้อมูลให้ แล้วกรอกส่วนที่เหลือ หรือกรอกเองทั้งหมดก็ได้', scan: true,
     fields: [
       { n: 3, id: 'prefix', type: 'radio', label: 'คำนำหน้า', options: ['นาย', 'นาง', 'นางสาว'] },
       { n: 4, id: 'fullname', type: 'text', label: 'ชื่อ-นามสกุล', attrs: 'autocomplete="name" maxlength="120"' },
@@ -22,9 +22,7 @@ const sections = [
       { n: 6, id: 'dob', type: 'dob', label: 'วัน/เดือน/ปีเกิด (พ.ศ.)' },
       { n: 7, id: 'phone', type: 'digits', label: 'เบอร์โทรศัพท์', len: 10, attrs: 'type="tel" inputmode="tel" autocomplete="tel-national"' },
       { n: 8, id: 'email', type: 'email', label: 'อีเมลใหม่ (รับ OTP)', messageLabel: 'อีเมลใหม่' },
-      { n: 9, id: 'marital', type: 'radio', label: 'สถานภาพ', options: ['โสด', 'สมรส', 'หย่าร้าง', 'อื่น ๆ'] }] },
-  { short: 'ที่พัก', icon: '🏠', title: 'ข้อมูลที่พักอาศัย', lead: 'กรอกที่อยู่ที่พักอยู่จริงในปัจจุบัน',
-    fields: [
+      { n: 9, id: 'marital', type: 'radio', label: 'สถานภาพ', options: ['โสด', 'สมรส', 'หย่าร้าง', 'อื่น ๆ'] },
       { n: 10, id: 'home', type: 'address', label: 'ที่อยู่ปัจจุบัน' },
       { n: 11, id: 'residence', type: 'radio', label: 'สถานะที่พักอาศัย', options: ['บ้านตัวเอง', 'บ้านเช่า', 'บ้านครอบครัว', 'อื่น ๆ'] },
       { n: 12, id: 'stay', type: 'duration', label: 'ระยะเวลาที่พักอาศัย' }] },
@@ -168,9 +166,59 @@ function renderSteps() {
 function renderStep() {
   const s = sections[current];
   $('#form').innerHTML = `<div class="enter"><h2 tabindex="-1">${s.title}</h2><p class="lead">${s.lead}</p>
-    <div class="card step-card">${s.fields.map(renderField).join('')}</div>
+    ${s.scan ? '<div class="card scan" id="scan"></div>' : ''}<div class="card step-card">${s.fields.map(renderField).join('')}</div>
     <div class="actions">${current ? '<button type="button" class="btn ghost" data-back>ย้อนกลับ</button>' : ''}
     <button type="submit" class="btn primary">${reachedReview ? 'บันทึกและไปหน้าสรุป' : 'ถัดไป'}</button></div></div>`;
+  if (s.scan) renderScan();
+}
+
+/* ---------- อ่านบัตรประชาชน: รูปอยู่ในหน่วยความจำเฉพาะตอนอยู่ขั้นนี้ ---------- */
+const CARD_FIELDS = [['คำนำหน้า', ['prefix']], ['ชื่อ-นามสกุล', ['fullname']], ['เลขบัตรประชาชน', ['idcard']], ['วันเกิด', ['dob-d', 'dob-m', 'dob-y']],
+  ['ที่อยู่', ['home-detail', 'home-sub', 'home-dist', 'home-prov', 'home-zip']]];
+let scan = null; // { url, abort, note, bad }
+function dropScan() { if (scan) { scan.abort.abort(); URL.revokeObjectURL(scan.url); scan = null; } }
+function renderScan() {
+  const busy = scan && !scan.note;
+  $('#scan').innerHTML = `<h3>อ่านจากบัตรประชาชน</h3>
+    <p class="hint">อ่านในเครื่องนี้เท่านั้น ไม่ส่งรูปออกและไม่เก็บรูป วางบัตรแนวนอนให้เต็มภาพ ไม่ให้มีแสงสะท้อน</p>
+    ${scan ? `<img src="${scan.url}" alt="รูปบัตรที่เลือก ใช้เทียบกับข้อมูลด้านล่าง">` : ''}
+    ${busy ? '<div><p id="scan-text">กำลังเปิดรูป</p><div class="bar" role="progressbar" aria-label="ความคืบหน้าการอ่านบัตร" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>' : ''}
+    ${scan?.note ? `<p class="scan-note${scan.bad ? ' bad' : ''}">${esc(scan.note)}</p>` : ''}
+    <input type="file" id="scan-file" accept="image/*" hidden>
+    <button type="button" class="btn ${busy || scan?.note && !scan.bad ? 'ghost' : 'primary'}" id="scan-btn">${busy ? 'ยกเลิก' : scan ? 'ถ่ายใหม่' : 'ถ่ายรูปหรือเลือกรูปบัตร'}</button>`;
+}
+async function startScan(file) {
+  dropScan();
+  const mine = scan = { url: URL.createObjectURL(file), abort: new AbortController() };
+  renderScan();
+  $('#scan-btn').focus({ preventScroll: true });
+  const timer = setTimeout(() => { mine.slow = true; mine.abort.abort(); }, 90000);
+  const progress = (text, pct) => {
+    if (scan !== mine || mine.note) return;
+    $('#scan-text').textContent = `${text} ${pct}%`;
+    $('#scan .bar').setAttribute('aria-valuenow', pct); $('#scan .bar i').style.transform = `scaleX(${pct / 100})`;
+  };
+  let got = {}, typing;
+  try { got = await readIdCard(mine.url, progress, mine.abort.signal); }
+  catch (err) { if (scan !== mine) return; console.warn(err.name); mine.bad = true; mine.note = mine.slow ? 'อ่านนานเกินไป ลองใหม่เมื่อสัญญาณดีขึ้น หรือกรอกเองด้านล่าง' : 'เปิดตัวอ่านบัตรไม่ได้ ลองใหม่อีกครั้ง หรือกรอกเองด้านล่าง'; }
+  finally { clearTimeout(timer); }
+  if (scan !== mine) return;
+  if (!mine.note) {
+    // อ่านได้บางส่วนของข้อ ให้ล้างส่วนที่เหลือ กันค่าเก่าปนกับค่าจากบัตร
+    CARD_FIELDS.forEach(([, keys]) => { if (keys.some(k => got[k])) keys.forEach(k => { data[k] = got[k] || ''; }); });
+    const missing = CARD_FIELDS.filter(([, keys]) => !keys.every(k => got[k])).map(([t]) => t);
+    mine.bad = missing.length === CARD_FIELDS.length;
+    mine.note = mine.bad ? 'อ่านข้อมูลจากรูปนี้ไม่ได้ ลองถ่ายใหม่ให้ชัดและเต็มภาพ หรือกรอกเองด้านล่าง'
+      : `เติมข้อมูลจากบัตรแล้ว กรุณาเทียบกับบัตรทุกช่อง โดยเฉพาะตัวสะกดชื่อและบ้านเลขที่ อาจอ่านผิดได้${missing.length ? ` ต้องกรอกหรือเติมเอง: ${missing.join(', ')}` : ''}${got['home-detail'] ? ' หากไม่ได้พักตามที่อยู่ในบัตร ให้แก้ข้อ 10' : ''}`;
+    closeList();
+    const card = form.querySelector('.step-card');
+    if (card.contains(document.activeElement)) typing = document.activeElement.id;
+    card.innerHTML = sections[current].fields.map(renderField).join('');
+  }
+  const onScan = $('#scan').contains(document.activeElement);
+  renderScan();
+  if (typing) document.getElementById(typing)?.focus({ preventScroll: true }); else if (onScan) $('#scan-btn').focus({ preventScroll: true });
+  toast(mine.note, false);
 }
 
 /* ---------- ข้อความสรุปและข้อความ LINE ---------- */
@@ -217,6 +265,7 @@ function show(step, push = true, focus = true) {
   for (let i = 0; i < target; i++) if (!stepValid(i)) { target = i; break; }
   current = target;
   if (current === REVIEW) reachedReview = true;
+  dropScan();
   if (push) history.pushState({ step: current }, '');
   $('#form').hidden = current === REVIEW;
   $('#review').hidden = current !== REVIEW;
@@ -319,6 +368,7 @@ form.addEventListener('input', e => {
 });
 form.addEventListener('change', e => {
   const el = e.target, k = el.dataset.key;
+  if (el.id === 'scan-file' && el.files[0]) return startScan(el.files[0]);
   if (!k) return;
   data[k] = el.value;
   if (k === 'brand') { delete data.model; delete data.capacity; }
@@ -353,6 +403,7 @@ form.addEventListener('submit', e => { e.preventDefault(); closeList(); if (chec
 document.addEventListener('click', e => {
   const li = e.target.closest('[role=option]');
   if (li && open) return choose(+li.dataset.i);
+  if (e.target.closest('#scan-btn')) { if (scan && !scan.note) { dropScan(); renderScan(); $('#scan-btn').focus({ preventScroll: true }); } else $('#scan-file').click(); return; }
   const go = e.target.closest('[data-goto]');
   if (go && +go.dataset.goto !== current) return show(+go.dataset.goto);
   if (e.target.closest('[data-back], #review-back')) show(current - 1);

@@ -21,6 +21,8 @@ HTML อยู่บน GitHub ส่วน GAS มีแค่ `Code.gs` ซึ
 ## ไฟล์
 
 - `dist/` ซอร์สหลัก แก้ที่นี่
+- `dist/idcard.js` อ่านบัตรประชาชนในเครื่องลูกค้า ใช้ tesseract.js 7.0.0, tesseract.js-core 7.0.0 (Apache-2.0) และ @tesseract.js-data/tha 1.0.0 (MIT) ใน `dist/ocr/`
+- `tests/card-sample.jpg` บัตรจำลอง ข้อมูลสมมติ ห้ามใส่รูปบัตรจริงใน repo
 - `gas/` ไฟล์สำหรับ GAS โดย `index.html` สร้างจาก `dist/` ห้ามแก้ตรง ๆ
 - `python3 build-preview.py` สร้าง `gas/index.html` และ `preview.html` ใหม่
 - `node tests/e2e.js` ทดสอบ (ต้องมี Playwright) ใส่ `W=375` เพื่อรันขนาดเดียว
