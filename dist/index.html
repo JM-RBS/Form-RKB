@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#C91528">
+<title>แบบฟอร์มสมัครสินเชื่อ Rocket Boost | Jaymart สุรินทร์</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="proto">เว็บต้นแบบสำหรับทดสอบ กรุณากรอกข้อมูลสมมติเท่านั้น</p>
+
+<header class="top wrap">
+  <div class="store" role="img" aria-label="Jaymart MOBILE สาขาโรบินสันสุรินทร์ ชั้น 2">
+    <span class="store-name">Jaymart</span>
+    <span class="store-branch"><b>MOBILE</b><i></i><span>สาขาโรบินสันสุรินทร์ ชั้น 2</span></span>
+  </div>
+  <div class="title">
+    <h1><span class="nowrap">แบบฟอร์มสมัครสินเชื่อ</span> <span class="nowrap">Rocket Boost</span></h1>
+  </div>
+</header>
+
+<nav class="steps" aria-label="ขั้นตอน"><ol class="wrap" id="steps"></ol></nav>
+
+<main class="wrap">
+  <noscript><p class="card">แบบฟอร์มนี้ต้องเปิดใช้ JavaScript กรุณาเปิดลิงก์ในเบราว์เซอร์อื่น หรือติดต่อพนักงานร้าน</p></noscript>
+
+  <form id="form" novalidate autocomplete="off"></form>
+
+  <section id="review" hidden>
+    <h2 tabindex="-1">ตรวจสอบและส่ง</h2>
+    <p class="lead">ตรวจข้อมูลให้ตรงกับบัตรประชาชนและความเป็นจริง หากผิดให้กดแก้ไขในส่วนนั้น</p>
+    <div id="summary"></div>
+
+    <div class="card consent">
+      <h3>ข้อตกลงและความยินยอม</h3>
+      <div class="agree">
+        <label><input type="checkbox" id="consent-terms"><span>ยอมรับข้อตกลงการส่งข้อมูลให้ร้านค้า</span></label>
+        <details>
+          <summary>อ่านรายละเอียด<span class="sr"> ข้อตกลงการส่งข้อมูลให้ร้านค้า</span></summary>
+          <p>ข้าพเจ้าตรวจสอบข้อมูลทั้ง 18 ข้อแล้ว และยืนยันว่าข้อมูลที่กรอกเป็นข้อมูลที่ถูกต้องตามความเป็นจริง เข้าใจว่าการส่งข้อมูลนี้เป็นเพียงขั้นตอนเตรียมสมัครสินเชื่อ ไม่ใช่การอนุมัติสินเชื่อหรือการทำสัญญา และจะส่งข้อมูลไปยังแชททางการของร้านที่ได้รับอนุญาตเท่านั้น</p>
+          <p>การยืนยันนี้เป็นการแจ้งความประสงค์ให้ร้านค้า ไม่ทดแทนข้อกำหนดอย่างเป็นทางการในระบบ Rocket Boost</p>
+        </details>
+      </div>
+      <div class="agree">
+        <label><input type="checkbox" id="consent-personal"><span>ยินยอมให้ร้านค้าใช้และส่งต่อข้อมูลส่วนบุคคลเพื่อสมัครสินเชื่อ</span></label>
+        <details>
+          <summary>อ่านรายละเอียด<span class="sr"> ความยินยอมเรื่องข้อมูลส่วนบุคคล</span></summary>
+          <p>ข้าพเจ้าอนุญาตให้ร้านค้านำข้อมูลที่กรอกในแบบฟอร์มนี้ไปใช้และส่งต่อให้ Rocket Boost เพื่อเตรียมและดำเนินการสมัครสินเชื่อ ติดต่อประสานงาน และตรวจสอบข้อมูลการสมัครตามความจำเป็นเท่านั้น ไม่รวมความยินยอมเพื่อการตลาด</p>
+          <p>การให้ความยินยอมในแบบฟอร์มร้านค้านี้ไม่ทดแทนการขอความยินยอมอย่างเป็นทางการในระบบ Rocket Boost</p>
+          <p><a href="https://www.rocketboost.co.th/privacy-notice" target="_blank" rel="noopener noreferrer">ประกาศความเป็นส่วนตัวของ Rocket Boost</a></p>
+        </details>
+      </div>
+    </div>
+
+    <div class="card send">
+      <h3>ส่งข้อมูลให้ร้านทาง LINE</h3>
+      <p id="send-hint"></p>
+      <button type="button" class="btn line" id="open-line" aria-describedby="send-hint" disabled>ส่งเข้า LINE</button>
+      <button type="button" class="btn ghost" id="copy" aria-describedby="send-hint" disabled>คัดลอกข้อความ</button>
+      <button type="button" class="btn ghost" id="share" aria-describedby="send-hint" disabled hidden>แชร์ข้อความผ่านแอป</button>
+      <div id="manual" hidden>
+        <label for="manual-text">คัดลอกอัตโนมัติไม่ได้ กรุณาแตะค้างที่ข้อความแล้วเลือกคัดลอก</label>
+        <textarea id="manual-text" readonly rows="8"></textarea>
+      </div>
+    </div>
+    <button type="button" class="btn ghost" id="review-back">ย้อนกลับ</button>
+  </section>
+
+  <footer>
+    <p>ข้อมูลที่กรอกอยู่ในหน้านี้เท่านั้น เว็บไม่บันทึกและไม่ส่งข้อมูลให้เอง หากปิดหรือโหลดหน้าใหม่ ข้อมูลจะหาย</p>
+    <button type="button" id="clear" class="hold"><span>กดค้างเพื่อล้างข้อมูลทั้งหมด</span></button>
+  </footer>
+</main>
+<div id="live" class="toast" role="status" aria-live="polite"></div>
+<script src="product-data.js" defer></script>
+<script src="address-data.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

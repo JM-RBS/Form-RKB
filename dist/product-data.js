@@ -1,0 +1,30 @@
+// แคตตาล็อก ณ 1 ม.ค. 2570 จากรายการสินค้าของร้าน
+// โครงสร้าง: brand > model > capacities
+// ห้ามเพิ่มรุ่นจากการเดา ต้องอ้างอิงรายการสินเชื่อฉบับอนุมัติล่าสุด
+window.PRODUCT_CATALOG = [
+  {"brand": "APPLE", "model": "iPhone 15", "capacities": ["128GB"]},
+  {"brand": "APPLE", "model": "iPhone 16", "capacities": ["128GB"]},
+  {"brand": "APPLE", "model": "iPhone 16 Pro", "capacities": ["128GB", "256GB"]},
+  {"brand": "APPLE", "model": "iPhone 16 Pro Max", "capacities": ["256GB"]},
+  {"brand": "APPLE", "model": "iPhone 16e", "capacities": ["128GB"]},
+  {"brand": "APPLE", "model": "iPhone 17", "capacities": ["256GB"]},
+  {"brand": "APPLE", "model": "iPhone 17 Pro", "capacities": ["256GB"]},
+  {"brand": "APPLE", "model": "iPhone 17 Pro Max", "capacities": ["256GB", "512GB"]},
+  {"brand": "APPLE", "model": "iPhone 18 Pro", "capacities": ["256GB", "512GB"]},
+  {"brand": "APPLE", "model": "iPhone 18 Pro Max", "capacities": ["256GB", "512GB"]},
+  {"brand": "APPLE", "model": "iPhone Air", "capacities": ["256GB"]},
+  {"brand": "APPLE", "model": "iPad รุ่นที่ 11 Wi-Fi", "capacities": ["128GB", "256GB"]},
+  {"brand": "APPLE", "model": "iPad รุ่นที่ 11 Wi-Fi + Cellular", "capacities": ["128GB", "256GB"]},
+  {"brand": "INFINIX", "model": "Infinix Hot70", "capacities": ["4/128GB", "6/128GB"]},
+  {"brand": "INFINIX", "model": "Infinix XPAD 30E", "capacities": ["4/128GB"]},
+  {"brand": "INFINIX", "model": "Infinix Smart 20", "capacities": ["4/64GB", "4/128GB"]},
+  {"brand": "INFINIX", "model": "Infinix Smart 20 + Booster Pro Fan Plus", "capacities": ["4/64GB", "4/128GB"]},
+  {"brand": "INFINIX", "model": "Infinix Smart 20 + Booster Magnetic Stand Mini", "capacities": ["4/64GB", "4/128GB"]},
+  {"brand": "TECNO", "model": "TECNO Spark Go 3", "capacities": ["4/64GB", "4/128GB"]},
+  {"brand": "VIVO", "model": "Vivo Y05", "capacities": ["4/64GB"]},
+  {"brand": "XIAOMI", "model": "Redmi A7 Pro", "capacities": ["4/64GB", "4/128GB"]},
+  {"brand": "ZTE", "model": "ZTE Nubia V80 Max", "capacities": ["4/128GB", "8/128GB"]},
+  {"brand": "ZTE", "model": "ZTE Nubia V80 Design", "capacities": ["8/128GB", "4/256GB", "8/256GB"]},
+  {"brand": "ZTE", "model": "ZTE Nubia V80 Pro", "capacities": ["8/256GB"]},
+  {"brand": "ZTE", "model": "ZTE Nubia Neo3 5G", "capacities": ["8/256GB"]},
+];
