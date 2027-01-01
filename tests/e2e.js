@@ -36,6 +36,8 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
     // อ่านบัตรจำลอง: รูปเสีย ยกเลิกกลางทาง แล้วอ่านจริง
     await p.setInputFiles('#scan-file', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('ไม่ใช่รูป') }); await p.waitForSelector('.scan-note.bad');
     await p.setInputFiles('#scan-file', path.join(__dirname, 'card-sample.jpg')); await p.click('#scan-btn'); assert.equal(await p.locator('#scan img').count(), 0); assert.equal(await p.inputValue('#idcard'), '');
+    // ภาพมืด เอียง มีลายพื้นหลัง: เคยอ่านเลขบัตรและชื่อไม่ได้
+    await p.setInputFiles('#scan-file', path.join(__dirname, 'card-hard.jpg')); await p.waitForSelector('.scan-note', { timeout: 60000 }); assert.equal(await p.inputValue('#idcard'), '3570600129870'); assert.equal(await p.inputValue('#fullname'), 'กุลธิดา อินทร์แก้ว');
     await p.setInputFiles('#scan-file', path.join(__dirname, 'card-sample.jpg')); await shot('2-reading', false); await p.waitForSelector('.scan-note', { timeout: 60000 });
     assert.deepEqual(await p.evaluate(() => ['prefix', 'idcard', 'dob-d', 'dob-y', 'home-detail', 'home-sub', 'home-dist', 'home-prov', 'home-zip'].map(k => data[k])), ['นาง', '5340700011127', '17', '2520', '256 หมู่ที่ 12', 'ขามใหญ่', 'เมืองอุบลราชธานี', 'อุบลราชธานี', '34000']);
     assert.equal(await p.inputValue('#fullname'), 'กัลยาณี ศรีสุวรรณ์'); assert.equal(await p.inputValue('#dob-m'), '9'); await shot('2-scanned');
