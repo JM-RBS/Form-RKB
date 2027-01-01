@@ -4,6 +4,8 @@
 
 ต้นแบบ static HTML/CSS/JS ไม่มี backend ใช้ข้อมูลสมมติเท่านั้นจนกว่าบริษัทจะอนุมัติ
 
+เว็บ: https://jm-rbs.github.io/Form-RKB/ (GitHub Pages อัปเดตเองเมื่อ push ขึ้น `main`)
+
 ## ลง Google Apps Script (GAS)
 
 HTML อยู่บน GitHub ส่วน GAS มีแค่ `Code.gs` ซึ่งดึง `gas/index.html` จากสาขา `main` มาแสดง repo จึงต้องเป็น Public
