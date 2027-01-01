@@ -76,7 +76,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/
     await p.click('#copy'); const msg = await p.evaluate(() => navigator.clipboard.readText());
     await shot('5-ready');
     if (w === 375) console.log(msg);
-    assert(!msg.includes('OTP')); assert(msg.includes('4. ชื่อ-นามสกุล : ทดสอบ แก้ไข')); assert(msg.includes('แขวงลุมพินี เขตปทุมวัน กรุงเทพมหานคร 10330'));
+    assert(!msg.includes('OTP')); assert(!/ยินยอม|ยอมรับ|หมายเหตุ/.test(msg)); assert(msg.endsWith('18. รายได้ต่อเดือน (บาท) : 25,000.50')); assert(msg.includes('4. ชื่อ-นามสกุล : ทดสอบ แก้ไข')); assert(msg.includes('แขวงลุมพินี เขตปทุมวัน กรุงเทพมหานคร 10330'));
     assert.deepEqual([...msg.matchAll(/^(\d+)\. /gm)].map(m => +m[1]), Array.from({ length: 18 }, (_, i) => i + 1));
     // clipboard ใช้ไม่ได้ ต้องมีกล่องข้อความสำรอง
     await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('x')); }); await p.click('#copy');

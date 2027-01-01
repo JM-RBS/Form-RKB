@@ -193,7 +193,6 @@ function answer(f) {
 function textMessage() {
   return [`📋 แบบฟอร์มสมัครสินเชื่อ Rocket Boost`,
     ...sections.map(s => `${s.icon} ${s.title}\n` + s.fields.map(f => `${f.n}. ${f.messageLabel || f.label} : ${answer(f)}`).join('\n')),
-    'การยืนยันและความประสงค์ของลูกค้า (สำหรับร้านค้า)\nข้อตกลงการส่งข้อมูลให้ร้านค้า : ยอมรับ\nการอนุญาตให้ร้านค้าดำเนินการข้อมูลเพื่อสมัครสินเชื่อ : ยินยอม\nหมายเหตุ: ไม่ใช่การให้ความยินยอมในระบบ Rocket Boost โดยตรง',
   ].join('\n\n');
 }
 function renderReview() {
